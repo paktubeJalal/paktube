@@ -26,12 +26,19 @@ input{padding:12px;border-radius:20px;width:85%;font-size:16px;margin:5px 0}
 .adBox{background:#fff3e0;color:#000;border:2px solid #ff6600;border-radius:12px;padding:8px;margin:6px 0;text-align:center;font-size:14px}
 .adBox img,.adBox video{width:100%;border-radius:10px}
 .fire{color:#ff6600}
+.langBar{text-align:center;padding:6px}
+.langBar button{background:#333;font-weight:bold}
 </style></head><body class="notranslate" translate="no">
 <div class="topbar">
 <div class="logoRow">
 <div class="logo">▶ PakTube</div>
 <div><button class="iconBtn" onclick="bell()">🔔</button>
 <button class="iconBtn" onclick="document.getElementById('search').focus();window.scrollTo(0,400)">🔍</button></div>
+</div>
+<div class="langBar">
+<button onclick="setLang('ur')">اردو</button>
+<button onclick="setLang('en')">English</button>
+<button onclick="setLang('ar')">العربية</button>
 </div>
 <div class="chips">
 <button class="chip" onclick="filterCat('all')">Home</button>
@@ -147,6 +154,55 @@ let saved=JSON.parse(localStorage.getItem("myVideos")||"[]");videos=videos.conca
 let n=localStorage.getItem("paktubeName");
 if(n){welcome.innerText="خوش آمدید: "+n;account.style.display="none";waBtn.style.display="inline-block";if(localStorage.getItem("autoSub"))autoMsg.innerText="🎉 تم پہلے 100 میں ہو";}
 let myGift=localStorage.getItem("giftNumber");if(myGift)giftSaved.innerText="✅ تمہارا نمبر: "+myGift;
+let dict={
+"قرآن پاک":["Quran","القرآن الكريم"],
+"اکاؤنٹ بناؤ":["Create Account","إنشاء حساب"],
+"پہلے سے اکاؤنٹ ہے، Login کرو":["Already have account, Login","لدي حساب، تسجيل الدخول"],
+"🗑 اکاؤنٹ ڈیلیٹ کرو":["🗑 Delete Account","🗑 حذف الحساب"],
+"📢 اپنا اشتہار لگاؤ Ad":["📢 Place Your Ad","📢 ضع إعلانك"],
+"👛 میرا Wallet":["👛 My Wallet","👛 محفظتي"],
+"100 خریدو":["Buy 100","شراء 100"],"200 خریدو":["Buy 200","شراء 200"],"500 خریدو":["Buy 500","شراء 500"],
+"💸 پیسے نکالو":["💸 Withdraw Money","💸 سحب المال"],
+"نمبر سیو کرو":["Save Number","حفظ الرقم"],
+"🔄 Update کرو":["🔄 Update","🔄 تحديث"],
+"🔥 For You - مشہور ویڈیو":["🔥 For You - Famous Videos","🔥 لك - فيديوهات مشهورة"],
+"شارٹس Shorts":["Shorts","فيديوهات قصيرة"],
+"ویڈیوز Videos":["Videos","الفيديوهات"],
+"اپنی ویڈیو لگاؤ Upload":["Upload Your Video","ارفع الفيديو الخاص بك"],
+"ویڈیو سیو کرو":["Save Video","حفظ الفيديو"],
+"لائیو Live":["Live","مباشر"],
+"🔒 پرسنل لائیو":["🔒 Personal Live","🔒 بث شخصي"],
+"👥 گروپ لائیو":["👥 Group Live","👥 بث جماعي"],
+"📞 آڈیو کال":["📞 Audio Call","📞 مكالمة صوتية"],
+"بند کرو":["Stop","إيقاف"],
+"شیئر کرو Share":["Share","مشاركة"],
+"⬅ واپس Back":["⬅ Back","⬅ رجوع"],
+"سبسکرائب Subscribe":["Subscribe","اشترك"],
+"⬇ آف لائن سیو":["⬇ Save Offline","⬇ حفظ دون إنترنت"],
+"🎁 گفٹ والا پیج کھولو":["🎁 Open Gift Page","🎁 افتح صفحة الهدايا"],
+"📢 اپنا اشتہار لگاؤ":["📢 Place Your Ad","📢 ضع إعلانك"],
+"کمنٹ Comments":["Comments","التعليقات"],
+"کمنٹ کرو":["Comment","تعليق"],
+"🎁 گفٹ والا پیج Gift Shop":["🎁 Gift Shop","🎁 متجر الهدايا"],
+"📢 اپنا اشتہار لگاؤ Ad":["📢 Place Your Ad","📢 ضع إعلانك"],
+"اشتہار بھیجو Submit Ad":["Submit Ad","إرسال الإعلان"],
+"اپنا نام لکھو":["Write your name","اكتب اسمك"],
+"اپنا پاس ورڈ بناؤ":["Create your password","أنشئ كلمة المرور"],
+"موبائل نمبر 03xxxxxxxxx":["Mobile number 03xxxxxxxxx","رقم الجوال 03xxxxxxxxx"],
+"تلاش کرو Search":["Search","ابحث"],
+"ویڈیو کا نام":["Video title","عنوان الفيديو"],
+"اپنا نمبر لکھو":["Write your number","اكتب رقمك"],
+"کمنٹ لکھو":["Write a comment","اكتب تعليقاً"],
+"کمپنی / دکان کا نام":["Company / Shop name","اسم الشركة / المتجر"],
+"اشتہار میں کیا لکھنا ہے":["What to write in ad","ماذا تكتب في الإعلان"],
+"لنک اگر ہے تو لکھو":["Link if you have","الرابط إن وجد"]
+};
+let origNodes=[];
+function saveOrig(){let w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let x;while(x=w.nextNode()){if(x.nodeValue.trim())origNodes.push([x,x.nodeValue])}document.querySelectorAll("input[placeholder]").forEach(i=>i.dataset.orig=i.placeholder)}
+function setLang(l){localStorage.setItem("lang",l);document.documentElement.lang=l;document.body.dir=(l=="en"?"ltr":"rtl");
+origNodes.forEach(([node,orig])=>{let t=orig.trim();if(l=="ur"||!dict[t])node.nodeValue=orig;else node.nodeValue=orig.replace(t,dict[t][l=="en"?0:1])});
+document.querySelectorAll("input[placeholder]").forEach(i=>{let t=i.dataset.orig;i.placeholder=(l!="ur"&&dict[t])?dict[t][l=="en"?0:1]:t});
+}
 function bell(){alert("🔔 کوئی نئی خبر نہیں")}
 function createAccount(){
  if(!userName.value)return alert("نام لکھو");
@@ -235,5 +291,5 @@ function shareWhatsApp(){window.open("https://wa.me/?text="+encodeURIComponent("
 function shareFacebook(){window.open("https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(link),"_blank")}
 function shareTikTok(){window.open("https://www.tiktok.com/upload","_blank")}
 function shareYouTube(){window.open("https://www.youtube.com/upload","_blank")}
-showWallet();showVideos();
+showWallet();showVideos();saveOrig();setLang(localStorage.getItem("lang")||"ur");
 </script></body></html>
