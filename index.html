@@ -1,0 +1,206 @@
+<!DOCTYPE html><html lang="ur"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>PakTube</title>
+<style>
+body{font-family:Arial;background:#0f0f0f;color:#fff;margin:0;padding:12px}
+.top{position:sticky;top:0;background:#0f0f0f;z-index:9;padding:8px 0;border-bottom:1px solid #333}
+.logo{font-size:32px;font-weight:900;animation:c 80s infinite}
+@keyframes c{0%{color:red}25%{color:#00c853}50%{color:#2979ff}75%{color:#ffd600}100%{color:red}}
+button{background:#222;color:#fff;border:0;padding:12px 16px;margin:5px;border-radius:20px;font-size:16px}
+.red{background:red}.green{background:#25D366}.blue{background:#1877F2}.gold{background:#b8860b}.orange{background:#ff6600}
+.chip{font-weight:bold;white-space:nowrap}.chips{display:flex;overflow-x:auto}
+input{padding:12px;border-radius:20px;width:85%;font-size:16px;margin:5px 0}
+.card,.wallet{background:#1c1c1c;border-radius:15px;padding:10px;margin:12px 0}
+.wallet{border:2px solid gold}.card video,#mainVideo{width:100%;border-radius:12px}
+#player,#giftPage,#adPage{display:none}.row{display:flex;overflow-x:auto}
+.short{min-width:150px;background:#1c1c1c;margin:6px;padding:8px;border-radius:12px}
+.giftGrid{display:flex;flex-wrap:wrap}.giftItem{width:28%;background:#1c1c1c;margin:6px;padding:12px 2px;border-radius:15px;text-align:center;font-size:40px}
+.giftItem p{font-size:15px}.adBox{background:#fff3e0;color:#000;border:2px solid #ff6600;border-radius:12px;padding:8px;margin:6px 0;text-align:center}
+.adBox img,.adBox video{width:100%;border-radius:10px}.on{background:red!important}
+#giftShow{display:none;position:fixed;top:30%;width:100%;text-align:center;font-size:110px;z-index:99}
+</style></head><body>
+<div class="top"><div class="logo">▶ PakTube</div>
+<div style="text-align:center"><button id="bUr" onclick="setLang('ur')">اردو</button><button id="bEn" onclick="setLang('en')">English</button><button id="bAr" onclick="setLang('ar')">العربية</button></div>
+<div class="chips">
+<button class="chip" onclick="filterCat('all')">ہوم</button>
+<button class="chip" onclick="filterCat('foryou')">🔥 تمہارے لیے</button>
+<button class="chip" onclick="filterCat('short')">شارٹس</button>
+<button class="chip" onclick="filterCat('subs')">جُڑے ہوئے</button>
+<button class="chip" onclick="filterCat('video')">ویڈیوز</button>
+<button class="chip" onclick="filterCat('quran')">قرآن پاک</button>
+<button class="chip" onclick="filterCat('video')">گانے</button>
+<button class="chip" onclick="alert('Live نیچے ہے')">🔴 لائیو</button>
+</div></div><div id="giftShow"></div>
+<div id="adPage"><button onclick="showPage('home')">⬅ واپس</button><h2>📢 اپنا اشتہار لگاؤ</h2>
+<input id="adTitle" placeholder="کمپنی / دکان کا نام"><input id="adText" placeholder="اشتہار میں کیا لکھنا ہے">
+<input id="adPhone" placeholder="موبائل نمبر"><input type="file" id="adFile" accept="image/*,video/*">
+<button class="orange" onclick="submitAd()">اشتہار بھیجو</button><p id="adMsg"></p>
+<button onclick="showPending()">رکے ہوئے اشتہار دیکھو</button><div id="pending"></div></div>
+<div id="giftPage"><button onclick="showPage('home')">⬅ واپس</button><h2>🎁 گفٹ والی دکان</h2>
+<p id="giftFor"></p><p>میرے گفٹ پیسے: <b id="giftBal">0</b> روپے</p><div class="giftGrid" id="giftGrid"></div></div>
+<div id="home"><h3 id="welcome"></h3><p id="autoMsg"></p>
+<div id="account"><input id="userName" placeholder="اپنا نام لکھو">
+<input id="mobile" type="tel" placeholder="موبائل نمبر 03xxxxxxxxx">
+<input id="password" type="password" placeholder="اپنا پاس ورڈ بناؤ">
+<button class="red" onclick="createAccount()">اکاؤنٹ بناؤ</button>
+<button onclick="loginAccount()">پہلے سے اکاؤنٹ ہے، داخل ہو</button></div>
+<button class="green" id="waBtn" style="display:none" onclick="waVerify()">💬 WhatsApp سے تصدیق کرو</button>
+<button onclick="deleteAccount()">🗑 اکاؤنٹ ختم کرو</button>
+<button class="orange" onclick="showPage('ad')">📢 اپنا اشتہار لگاؤ</button>
+<div class="wallet"><h2>👛 میرا بٹوہ</h2>
+<p>میرے گفٹ پیسے: <b id="myBal">0</b> روپے</p><p>مجھے ملے ہوئے گفٹ: <b id="myEarn">0</b> روپے</p>
+<button class="gold" onclick="buyGift(100)">100 خریدو</button><button class="gold" onclick="buyGift(200)">200 خریدو</button><button class="gold" onclick="buyGift(500)">500 خریدو</button>
+<br><button class="green" onclick="withdraw()">💸 پیسے نکالو</button></div>
+<h3>🎁 میرا JazzCash / Easypaisa نمبر</h3><input id="giftNumber" placeholder="اپنا نمبر لکھو">
+<button class="gold" onclick="saveNumber()">نمبر محفوظ کرو</button><p id="giftSaved"></p>
+<input id="search" placeholder="تلاش کرو" oninput="showVideos()">
+<button onclick="round++;showVideos()">🔄 تازہ کرو</button>
+<h2>🔥 تمہارے لیے - مشہور ویڈیو</h2><div id="forYou"></div>
+<h2>شارٹس</h2><div class="row" id="shorts"></div><h2>ویڈیوز</h2><div id="videos"></div>
+<h2>اپنی ویڈیو لگاؤ</h2><input id="videoTitle" placeholder="ویڈیو کا نام">
+<input type="file" id="file" accept="video/*"><button class="red" onclick="uploadVideo()">ویڈیو محفوظ کرو</button>
+<h2>لائیو</h2><video id="live" autoplay playsinline muted style="width:100%"></video><br>
+<button class="red" onclick="goLive()">🔒 اکیلے لائیو</button><button class="red" onclick="goLive()">👥 سب کے ساتھ لائیو</button>
+<button onclick="audioCall()">📞 آواز والی کال</button><button onclick="stopAll()">بند کرو</button>
+<h3>آگے بھیجو</h3><button class="green" onclick="shareWA()">💬 WhatsApp</button>
+<button class="blue" onclick="window.open('https://www.facebook.com/sharer/sharer.php?u='+link)">f Facebook</button>
+<button onclick="window.open('https://www.tiktok.com/upload')">♪ TikTok</button>
+<button class="red" onclick="window.open('https://www.youtube.com/upload')">▶ YouTube</button><p id="status"></p></div>
+<div id="player"><button onclick="backHome()">⬅ واپس</button><h2 id="playTitle"></h2>
+<video id="mainVideo" controls autoplay></video><div id="playerAd"></div><p id="playInfo"></p>
+<button class="red" id="subBtn" onclick="subscribe()">جُڑ جاؤ</button>
+<button onclick="likeVideo()">👍 پسند <span id="likeCount"></span></button>
+<button class="gold" onclick="openGift(current)">🎁 گفٹ والی دکان کھولو</button>
+<button class="orange" onclick="showPage('ad')">📢 اپنا اشتہار لگاؤ</button>
+<h3>رائے</h3><div id="comments"></div><input id="commentText" placeholder="رائے لکھو">
+<button onclick="addComment()">رائے بھیجو</button></div>
+<script>
+let stream,current,giftTarget,cat='all',round=0,lang=localStorage.getItem('lang')||'ur';
+let link='https://paktubejalal.github.io/paktube/',admin='+923003505738';
+let gifts=[['🌹','پھول',1],['❤️','دل',5],['🍦','آئس کریم',10],['☕','چائے',20],['🎂','کیک',50],['🚗','گاڑی',100],['🏍️','موٹر سائیکل',200],['⭐','ستارہ',300],['🦁','شیر',500],['🏰','محل',1000],['✈️','جہاز',2000],['👑','تاج',5000]];
+let videos=[
+{id:1,title:'سورۃ الفاتحہ',channel:'قرآن پاک چینل',cat:'quran',src:'https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/1.mp3'},
+{id:2,title:'سورۃ الاخلاص',channel:'قرآن پاک چینل',cat:'quran',src:'https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/112.mp3'},
+{id:3,title:'سورۃ یٰس',channel:'قرآن پاک چینل',cat:'quran',src:'https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/36.mp3'},
+{id:4,title:'PakTube Pehli Video',channel:'Jalal Channel',cat:'video',src:'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4'},
+{id:5,title:'Short Video 1',channel:'Jalal Channel',cat:'short',src:'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4'},
+{id:6,title:'Short Video 2',channel:'Jalal Channel',cat:'short',src:'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4'}];
+let saved=JSON.parse(localStorage.getItem('myVideos')||'[]');videos=videos.concat(saved);
+let myName=localStorage.getItem('paktubeName');
+if(myName){welcome.innerText='خوش آمدید: '+myName;account.style.display='none';waBtn.style.display='inline-block';if(localStorage.getItem('autoSub'))autoMsg.innerText='🎉 تم پہلے 100 میں ہو';}
+if(localStorage.getItem('giftNumber'))giftSaved.innerText='✅ تمہارا نمبر: '+localStorage.getItem('giftNumber');
+let T=[
+['تمہارے لیے - مشہور ویڈیو','For You - Famous Videos','لك - فيديوهات مشهورة'],
+['پہلے سے اکاؤنٹ ہے، داخل ہو','Already have account, Login','لدي حساب، تسجيل الدخول'],
+['💬 WhatsApp سے تصدیق کرو','💬 Verify with WhatsApp','💬 التحقق عبر WhatsApp'],
+['رکے ہوئے اشتہار دیکھو','See Pending Ads','عرض الإعلانات المعلقة'],
+['🎁 گفٹ والی دکان کھولو','🎁 Open Gift Shop','🎁 افتح متجر الهدايا'],
+['🎁 گفٹ والی دکان','🎁 Gift Shop','🎁 متجر الهدايا'],
+['📢 اپنا اشتہار لگاؤ','📢 Place Your Ad','📢 ضع إعلانك'],['اشتہار بھیجو','Submit Ad','إرسال الإعلان'],
+['👥 سب کے ساتھ لائیو','👥 Group Live','👥 بث جماعي'],['🔒 اکیلے لائیو','🔒 Personal Live','🔒 بث شخصي'],
+['📞 آواز والی کال','📞 Audio Call','📞 مكالمة صوتية'],
+['مجھے ملے ہوئے گفٹ:','Gifts I received:','الهدايا التي استلمتها:'],
+['میرے گفٹ پیسے:','My gift money:','أموال هداياي:'],
+['🎉 تم پہلے 100 میں ہو','🎉 You are in first 100','🎉 أنت من أول 100'],
+['✅ تمہارا نمبر:','✅ Your number:','✅ رقمك:'],['🎁 گفٹ بھیجو','🎁 Send Gift','🎁 إرسال هدية'],
+['📢 اشتہار لگاؤ','📢 Place Ad','📢 ضع إعلاناً'],['✅ جُڑے ہوئے ہو','✅ Subscribed','✅ مشترك'],
+['اپنی ویڈیو لگاؤ','Upload Your Video','ارفع الفيديو'],['ویڈیو محفوظ کرو','Save Video','حفظ الفيديو'],
+['نمبر محفوظ کرو','Save Number','حفظ الرقم'],['🗑 اکاؤنٹ ختم کرو','🗑 Delete Account','🗑 حذف الحساب'],
+['اکاؤنٹ بناؤ','Create Account','إنشاء حساب'],['👛 میرا بٹوہ','👛 My Wallet','👛 محفظتي'],
+['💸 پیسے نکالو','💸 Withdraw','💸 سحب المال'],
+['100 خریدو','Buy 100','شراء 100'],['200 خریدو','Buy 200','شراء 200'],['500 خریدو','Buy 500','شراء 500'],
+['🔄 تازہ کرو','🔄 Refresh','🔄 تحديث'],['قرآن پاک چینل','Quran Channel','قناة القرآن'],
+['قرآن پاک','Quran','القرآن الكريم'],['سورۃ الفاتحہ','Surah Al-Fatiha','سورة الفاتحة'],
+['سورۃ الاخلاص','Surah Al-Ikhlas','سورة الإخلاص'],['سورۃ یٰس','Surah Yasin','سورة يس'],
+['تمہارے لیے','For You','لك'],['جُڑے ہوئے','Subscriptions','الاشتراكات'],['جُڑ جاؤ','Subscribe','اشترك'],
+['خوش آمدید:','Welcome:','مرحباً:'],['⬅ واپس','⬅ Back','⬅ رجوع'],['آگے بھیجو','Share','مشاركة'],
+['رائے بھیجو','Send Comment','إرسال تعليق'],['👍 پسند','👍 Like','👍 إعجاب'],['بند کرو','Stop','إيقاف'],
+['شارٹس','Shorts','فيديوهات قصيرة'],['ویڈیوز','Videos','الفيديوهات'],['گانے','Music','الموسيقى'],
+['لائیو','Live','مباشر'],['ہوم','Home','الرئيسية'],['رائے','Comments','التعليقات'],
+['روپے','Rupees','روبية'],['دیکھا','views','مشاهدة'],['خالی ہے','is empty','فارغ'],
+['اپنا نام لکھو','Write your name','اكتب اسمك'],['اپنا پاس ورڈ بناؤ','Create password','أنشئ كلمة المرور'],
+['موبائل نمبر 03xxxxxxxxx','Mobile 03xxxxxxxxx','رقم الجوال 03xxxxxxxxx'],
+['کمپنی / دکان کا نام','Company / Shop name','اسم الشركة / المتجر'],
+['اشتہار میں کیا لکھنا ہے','Ad text','نص الإعلان'],['موبائل نمبر','Mobile number','رقم الجوال'],
+['اپنا نمبر لکھو','Write your number','اكتب رقمك'],['تلاش کرو','Search','ابحث'],
+['ویڈیو کا نام','Video title','عنوان الفيديو'],['رائے لکھو','Write comment','اكتب تعليقاً'],
+['پھول','Flower','وردة'],['دل','Heart','قلب'],['آئس کریم','Ice Cream','آيس كريم'],['چائے','Tea','شاي'],
+['کیک','Cake','كيك'],['گاڑی','Car','سيارة'],['موٹر سائیکل','Motorcycle','دراجة'],['ستارہ','Star','نجمة'],
+['شیر','Lion','أسد'],['محل','Palace','قصر'],['جہاز','Airplane','طائرة'],['تاج','Crown','تاج']];
+let orig=new WeakMap();
+function tr(s){let i=lang=='ur'?0:lang=='en'?1:2,o=s;T.forEach(r=>r.forEach(v=>{if(o.includes(v))o=o.split(v).join(r[i])}));return o}
+function applyLang(){document.body.dir=lang=='en'?'ltr':'rtl';bUr.className=lang=='ur'?'on':'';bEn.className=lang=='en'?'on':'';bAr.className=lang=='ar'?'on':'';
+let w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),x;
+while(x=w.nextNode()){if(!x.nodeValue.trim())continue;if(!orig.has(x))orig.set(x,x.nodeValue);x.nodeValue=tr(orig.get(x))}
+document.querySelectorAll('input[placeholder]').forEach(i=>{if(!i.dataset.o)i.dataset.o=i.placeholder;i.placeholder=tr(i.dataset.o)})}
+function setLang(l){lang=l;localStorage.setItem('lang',l);applyLang()}
+function showPage(p){home.style.display=p=='home'?'block':'none';adPage.style.display=p=='ad'?'block':'none';giftPage.style.display='none';player.style.display='none';if(p=='home')showVideos();applyLang()}
+function createAccount(){if(!userName.value||mobile.value.length<11||password.value.length<4)return alert('نام، صحیح نمبر، 4 حرف کا پاس ورڈ لکھو');
+if(localStorage.getItem('user_'+mobile.value))return alert('اکاؤنٹ پہلے بن چکا ہے');
+localStorage.setItem('user_'+mobile.value,JSON.stringify({name:userName.value,pass:password.value}));
+localStorage.setItem('paktubeName',userName.value);localStorage.setItem('paktubeMobile',mobile.value);
+let t=(+localStorage.getItem('totalUsers')||0)+1;localStorage.setItem('totalUsers',t);
+if(t<=100){localStorage.setItem('autoSub',1);videos.forEach(v=>localStorage.setItem('sub'+v.channel,1))}
+alert('✅ اکاؤنٹ بن گیا');location.reload()}
+function loginAccount(){let u=JSON.parse(localStorage.getItem('user_'+mobile.value)||'null');
+if(!u||u.pass!=password.value)return alert('نمبر یا پاس ورڈ غلط ہے');
+localStorage.setItem('paktubeName',u.name);localStorage.setItem('paktubeMobile',mobile.value);location.reload()}
+function waVerify(){let code=Math.floor(1000+Math.random()*9000);
+window.open('https://wa.me/'+admin.replace('+','')+'?text='+encodeURIComponent('PakTube Verified\nنام: '+myName+'\nنمبر: '+localStorage.getItem('paktubeMobile')+'\nکوڈ: '+code))}
+function deleteAccount(){if(confirm('اکاؤنٹ ختم کر دوں؟')){localStorage.removeItem('paktubeName');localStorage.removeItem('paktubeMobile');location.reload()}}
+function bal(){return +localStorage.getItem('balance')||0}function earn(){return +localStorage.getItem('earning')||0}
+function showWallet(){myBal.innerText=bal();myEarn.innerText=earn();giftBal.innerText=bal()}
+function buyGift(a){alert(a+' روپے JazzCash/Easypaisa سے اس نمبر پر بھیجو: '+admin);localStorage.setItem('balance',bal()+a);showWallet()}
+function withdraw(){if(!earn())return alert('ابھی پیسے نہیں');alert(earn()+' روپے ملیں گے');localStorage.setItem('earning',0);showWallet()}
+function saveNumber(){if(giftNumber.value.length<11)return alert('صحیح نمبر لکھو');localStorage.setItem('giftNumber',giftNumber.value);giftSaved.innerText='✅ تمہارا نمبر: '+giftNumber.value;applyLang()}
+function openGift(v){giftTarget=v;home.style.display='none';player.style.display='none';giftPage.style.display='block';
+giftFor.innerText=v.channel;showWallet();giftGrid.innerHTML='';
+gifts.forEach(g=>{let d=document.createElement('div');d.className='giftItem';d.innerHTML=g[0]+'<p>'+g[1]+'</p><p>'+g[2]+' روپے</p>';
+d.onclick=()=>{if(bal()<g[2])return alert('پیسے کم ہیں');localStorage.setItem('balance',bal()-g[2]);
+localStorage.setItem('earning',earn()+Math.round(g[2]*.7));showWallet();giftShow.innerHTML=g[0];giftShow.style.display='block';
+setTimeout(()=>giftShow.style.display='none',2000)};giftGrid.appendChild(d)});applyLang()}
+function ads(){return JSON.parse(localStorage.getItem('ads')||'[]')}
+function adSlots(){let a=ads(),h='';for(let i=1;i<=6;i++){let x=a[i-1];
+h+=x?'<div class="adBox">📢 Ad '+i+'<br>'+(x.media?(x.type.startsWith('video')?'<video src="'+x.media+'" controls muted autoplay loop></video>':'<img src="'+x.media+'">'):'')+'<b>'+x.title+'</b><br>'+x.text+'<br>📞 '+x.phone+'</div>'
+:'<div class="adBox">📢 Ad '+i+' خالی ہے</div>'}return h}
+function submitAd(){if(!adTitle.value||!adPhone.value)return alert('نام اور نمبر لکھو');
+let save=(m,t)=>{let p=JSON.parse(localStorage.getItem('pendingAds')||'[]');
+p.push({title:adTitle.value,text:adText.value,phone:adPhone.value,media:m,type:t});
+try{localStorage.setItem('pendingAds',JSON.stringify(p));adMsg.innerText='✅ اشتہار بھیج دیا'}catch(e){alert('فائل بہت بڑی ہے')}};
+let f=adFile.files[0];if(!f)return save('','');let r=new FileReader();r.onload=()=>save(r.result,f.type);r.readAsDataURL(f)}
+function showPending(){if(prompt('کوڈ لکھو')!='1234')return alert('کوڈ غلط');
+let p=JSON.parse(localStorage.getItem('pendingAds')||'[]');pending.innerHTML='';
+p.forEach((a,i)=>{let d=document.createElement('div');d.className='adBox';d.innerHTML='<b>'+a.title+'</b><br>'+a.text+'<br>'+a.phone+'<br>';
+let b=document.createElement('button');b.innerText='✅ منظور کرو';b.onclick=()=>{let x=ads();x.push(a);localStorage.setItem('ads',JSON.stringify(x));p.splice(i,1);localStorage.setItem('pendingAds',JSON.stringify(p));alert('✅ چل گیا')};
+d.appendChild(b);pending.appendChild(d)});applyLang()}
+function likes(id){return +localStorage.getItem('like'+id)||0}function views(id){return +localStorage.getItem('view'+id)||0}
+function filterCat(c){cat=c;showPage('home')}
+function card(v){let d=document.createElement('div');d.className='card';
+d.innerHTML='<video src="'+v.src+'" preload="metadata" muted></video><h3>'+v.title+'</h3><p>'+v.channel+' • '+views(v.id)+' دیکھا • 👍 '+likes(v.id)+'</p>'+adSlots()+'<button class="gold">🎁 گفٹ بھیجو</button><button class="orange">📢 اشتہار لگاؤ</button>';
+let b=d.querySelectorAll('button');b[0].onclick=e=>{e.stopPropagation();openGift(v)};b[1].onclick=e=>{e.stopPropagation();showPage('ad')};
+d.onclick=()=>openVideo(v);return d}
+function showVideos(){let q=(search.value||'').toLowerCase();forYou.innerHTML='';
+videos.slice().sort((a,b)=>(views(b.id)+likes(b.id)*5)-(views(a.id)+likes(a.id)*5)).slice(0,3).forEach(v=>forYou.appendChild(card(v)));
+let list=cat=='foryou'?videos:cat=='subs'?videos.filter(v=>localStorage.getItem('sub'+v.channel))
+:videos.filter(v=>(cat=='all'||v.cat==cat)&&v.title.toLowerCase().includes(q));
+if(list.length>1&&!q){let r=round%list.length;list=list.slice(r).concat(list.slice(0,r))}
+videosEl=document.getElementById('videos');videosEl.innerHTML='';list.slice(0,10).forEach(v=>videosEl.appendChild(card(v)));
+shorts.innerHTML='';videos.filter(v=>v.cat=='short').forEach(v=>{let s=document.createElement('div');s.className='short';s.innerHTML='▶<br>'+v.title;s.onclick=()=>openVideo(v);shorts.appendChild(s)});applyLang()}
+function openVideo(v){current=v;localStorage.setItem('view'+v.id,views(v.id)+1);home.style.display='none';player.style.display='block';
+playTitle.innerText=v.title;playerAd.innerHTML=adSlots();playInfo.innerText=v.channel+' • '+views(v.id)+' دیکھا';
+likeCount.innerText=likes(v.id);mainVideo.src=v.src;mainVideo.play();
+subBtn.innerText=localStorage.getItem('sub'+v.channel)?'✅ جُڑے ہوئے ہو':'جُڑ جاؤ';showComments();applyLang()}
+function backHome(){mainVideo.pause();showPage('home')}
+function likeVideo(){localStorage.setItem('like'+current.id,likes(current.id)+1);likeCount.innerText=likes(current.id)}
+function subscribe(){localStorage.setItem('sub'+current.channel,1);subBtn.innerText='✅ جُڑے ہوئے ہو';applyLang()}
+function showComments(){let c=JSON.parse(localStorage.getItem('comments'+current.id)||'[]');comments.innerHTML=c.map(x=>'<p>💬 '+x+'</p>').join('')}
+function addComment(){if(!commentText.value)return;let c=JSON.parse(localStorage.getItem('comments'+current.id)||'[]');
+c.push((myName||'Jalal')+': '+commentText.value);localStorage.setItem('comments'+current.id,JSON.stringify(c));commentText.value='';showComments()}
+function uploadVideo(){if(!file.files[0])return alert('ویڈیو چنو');let r=new FileReader();
+r.onload=()=>{let v={id:Date.now(),title:videoTitle.value||'Meri Video',channel:myName||'Jalal Channel',cat:'video',src:r.result};
+saved.push(v);localStorage.setItem('myVideos',JSON.stringify(saved));videos.unshift(v);showVideos();alert('✅ محفوظ ہو گئی')};r.readAsDataURL(file.files[0])}
+async function goLive(){stream=await navigator.mediaDevices.getUserMedia({video:true,audio:true});live.srcObject=stream;status.innerText='🔴 لائیو';applyLang()}
+async function audioCall(){stream=await navigator.mediaDevices.getUserMedia({audio:true});status.innerText='📞 کال'}
+function stopAll(){if(stream)stream.getTracks().forEach(t=>t.stop());live.srcObject=null}
+function shareWA(){window.open('https://wa.me/?text='+encodeURIComponent('PakTube: '+link))}
+showWallet();showVideos();
+</script></body></html>
