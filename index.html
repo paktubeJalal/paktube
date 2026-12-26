@@ -2,79 +2,63 @@
 <html lang="ur" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PakTube</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>پاک ٹیوب PakTube</title>
 <style>
-body{font-family:sans-serif;background:#111;color:#fff;margin:0;padding:15px;text-align:center}
-h1{color:#ff3333}
-button{background:#ff3333;color:#fff;border:0;padding:14px 18px;margin:6px;border-radius:25px;font-size:17px}
-input{width:90%;max-width:400px;padding:14px;margin:6px;border-radius:12px;border:0;font-size:17px}
-video{width:100%;max-width:600px;background:#000;border-radius:12px;margin-top:15px}
+body{background:#111;color:#fff;font-family:sans-serif;text-align:center;margin:0;padding:20px}
+h1{color:#ff3b30;font-size:40px}
+input{width:90%;padding:16px;margin:8px;border-radius:14px;border:0;font-size:18px}
+button{background:#ff3b30;color:#fff;border:0;padding:16px 24px;margin:8px;border-radius:40px;font-size:19px;font-weight:bold}
+video{width:95%;border-radius:18px;margin-top:16px;background:#222}
+label{background:#fff;color:#000;padding:14px 22px;border-radius:14px;font-size:18px;font-weight:bold;display:inline-block;margin-top:14px}
 </style>
 </head>
 <body>
-<h1>▶ PakTube</h1>
-
-<div id="accountBox">
-<p>اکاؤنٹ بناؤ، کوئی ایک لکھو</p>
-<input id="name" placeholder="نام">
-<input id="mobile" placeholder="موبائل نمبر" inputmode="tel">
-<input id="email" placeholder="Email">
+<h1>پاک ٹیوب PakTube ▶️</h1>
+<p>اکاؤنٹ بناؤ، کوئی ایک لکھو<br>Create Account, write any one</p>
+<input id="n" placeholder="نام Name">
+<input id="m" placeholder="موبائل نمبر Mobile Number">
+<input id="e" placeholder="ای میل Email">
 <br>
-<button onclick="makeAccount()">✅ اکاؤنٹ بناؤ</button>
-</div>
-
+<button onclick="account()">✅ اکاؤنٹ بناؤ Create Account</button>
 <p id="welcome"></p>
-<p>بغیر Subscribe کے Live، سب کے لیے</p>
-<button onclick="live()">🔴 Live / لائیو آؤ</button>
-<button onclick="audioCall()">📞 Audio Call</button>
-<button onclick="stopAll()">⏹ بند کرو</button>
+<p>بغیر سبسکرائب کے لائیو، سب کے لیے<br>Live without Subscribe, for everyone</p>
+<button onclick="live()">🔴 لائیو آؤ Go Live</button>
+<button onclick="call()">📞 آواز والی کال Audio Call</button>
 <br>
-<input type="file" accept="video/*" onchange="playVideo(event)" style="color:#fff">
-<video id="v" controls playsinline autoplay muted></video>
-<p id="msg"></p>
-
+<button onclick="stopAll()">⏹️ بند کرو Stop</button>
+<br>
+<label for="f">📁 ویڈیو چنو Choose Video</label>
+<input id="f" type="file" accept="video/*" hidden onchange="playVideo()">
+<video id="v" controls playsinline></video>
 <script>
 let stream;
-function showAccount(){
-  let a=localStorage.getItem('paktubeAccount');
-  if(a){
-    document.getElementById('accountBox').style.display='none';
-    document.getElementById('welcome').innerText='👋 خوش آمدید: '+a;
-  }
-}
-function makeAccount(){
-  let a=document.getElementById('name').value.trim()
-      || document.getElementById('mobile').value.trim()
-      || document.getElementById('email').value.trim();
-  if(!a){ alert('نام، موبائل نمبر یا Email میں سے ایک لکھو'); return; }
-  localStorage.setItem('paktubeAccount',a);
-  showAccount();
-  alert('🎉 اکاؤنٹ بن گیا');
+function account(){
+let name=n.value||m.value||e.value;
+if(!name){alert("نام، موبائل نمبر یا ای میل میں سے ایک لکھو\nWrite Name, Mobile Number or Email");return}
+localStorage.setItem("name",name);
+welcome.innerText="👋 خوش آمدید Welcome: "+name;
+alert("🎉 اکاؤنٹ بن گیا Account Created");
 }
 async function live(){
-  stopAll();
-  stream=await navigator.mediaDevices.getUserMedia({video:true,audio:true});
-  document.getElementById('v').srcObject=stream;
-  document.getElementById('msg').innerText='🔴 تم Live ہو، Subscribe کی کوئی شرط نہیں';
+stream=await navigator.mediaDevices.getUserMedia({video:true,audio:true});
+v.srcObject=stream;v.play();
 }
-async function audioCall(){
-  stopAll();
-  stream=await navigator.mediaDevices.getUserMedia({audio:true});
-  document.getElementById('msg').innerText='📞 Audio Call کا مائیک کھل گیا';
-}
-function playVideo(e){
-  stopAll();
-  let v=document.getElementById('v');
-  v.srcObject=null;
-  v.src=URL.createObjectURL(e.target.files[0]);
-  v.muted=false;
-  v.play();
+async function call(){
+stream=await navigator.mediaDevices.getUserMedia({audio:true});
+alert("🎤 آواز والی کال چل گئی Audio Call Started");
 }
 function stopAll(){
-  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}
+if(stream)stream.getTracks().forEach(t=>t.stop());
+v.srcObject=null;v.pause();
 }
-showAccount();
+function playVideo(){
+v.srcObject=null;
+v.src=URL.createObjectURL(f.files[0]);
+v.play();
+}
+let old=localStorage.getItem("name");
+if(old)welcome.innerText="👋 خوش آمدید Welcome: "+old;
 </script>
 </body>
 </html>
