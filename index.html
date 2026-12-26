@@ -1,64 +1,63 @@
 <!DOCTYPE html>
-<html lang="ur" dir="rtl">
+<html lang="ur">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>پاک ٹیوب PakTube</title>
 <style>
-body{background:#111;color:#fff;font-family:sans-serif;text-align:center;margin:0;padding:20px}
-h1{color:#ff3b30;font-size:40px}
-input{width:90%;padding:16px;margin:8px;border-radius:14px;border:0;font-size:18px}
-button{background:#ff3b30;color:#fff;border:0;padding:16px 24px;margin:8px;border-radius:40px;font-size:19px;font-weight:bold}
-video{width:95%;border-radius:18px;margin-top:16px;background:#222}
-label{background:#fff;color:#000;padding:14px 22px;border-radius:14px;font-size:18px;font-weight:bold;display:inline-block;margin-top:14px}
+body{font-family:sans-serif;background:#111;color:#fff;text-align:center;padding:15px}
+button{background:red;color:#fff;border:0;padding:14px 20px;margin:8px;border-radius:10px;font-size:18px}
+.green{background:#25D366}.blue{background:#007bff}.dark{background:#333}
+input{padding:13px;font-size:18px;border-radius:10px;width:80%}
+video{width:100%;max-width:500px;border-radius:15px;background:#000}
 </style>
 </head>
 <body>
-<h1>پاک ٹیوب PakTube ▶️</h1>
-<p>اکاؤنٹ بناؤ، کوئی ایک لکھو<br>Create Account, write any one</p>
-<input id="n" placeholder="نام Name">
-<input id="m" placeholder="موبائل نمبر Mobile Number">
-<input id="e" placeholder="ای میل Email">
+<h1>پاک ٹیوب PakTube</h1>
+<h3 id="welcome"></h3>
+<div id="account">
+<input id="name" placeholder="اپنا نام لکھو Write your name">
+<br><br>
+<button onclick="createAccount()">اکاؤنٹ بناؤ Create Account</button>
+</div>
+<video id="live" autoplay playsinline muted></video>
 <br>
-<button onclick="account()">✅ اکاؤنٹ بناؤ Create Account</button>
-<p id="welcome"></p>
-<p>بغیر سبسکرائب کے لائیو، سب کے لیے<br>Live without Subscribe, for everyone</p>
-<button onclick="live()">🔴 لائیو آؤ Go Live</button>
-<button onclick="call()">📞 آواز والی کال Audio Call</button>
+<button onclick="goLive()">لائیو جاؤ Go Live</button>
+<button onclick="audioCall()">📞 آڈیو کال Audio Call</button>
+<button class="dark" onclick="stopAll()">بند کرو Stop</button>
 <br>
-<button onclick="stopAll()">⏹️ بند کرو Stop</button>
-<br>
-<label for="f">📁 ویڈیو چنو Choose Video</label>
-<input id="f" type="file" accept="video/*" hidden onchange="playVideo()">
-<video id="v" controls playsinline></video>
+<button class="green" onclick="shareWhatsApp()">💬 WhatsApp پر شیئر کرو Share</button>
+<p id="status"></p>
+<hr>
+<h2>ویڈیو لگاؤ Upload Video</h2>
+<input type="file" id="file" accept="video/*">
+<br><br>
+<video id="uploaded" controls></video>
 <script>
 let stream;
-function account(){
-let name=n.value||m.value||e.value;
-if(!name){alert("نام، موبائل نمبر یا ای میل میں سے ایک لکھو\nWrite Name, Mobile Number or Email");return}
-localStorage.setItem("name",name);
-welcome.innerText="👋 خوش آمدید Welcome: "+name;
-alert("🎉 اکاؤنٹ بن گیا Account Created");
+let n=localStorage.getItem("paktubeName");
+if(n){welcome.innerText="خوش آمدید Welcome: "+n;account.style.display="none"}
+function createAccount(){
+ let v=name.value.trim(); if(!v)return alert("نام لکھو Write name");
+ localStorage.setItem("paktubeName",v); location.reload();
 }
-async function live(){
-stream=await navigator.mediaDevices.getUserMedia({video:true,audio:true});
-v.srcObject=stream;v.play();
+async function goLive(){
+ stream=await navigator.mediaDevices.getUserMedia({video:true,audio:true});
+ live.srcObject=stream; status.innerText="🔴 لائیو ہو Live";
 }
-async function call(){
-stream=await navigator.mediaDevices.getUserMedia({audio:true});
-alert("🎤 آواز والی کال چل گئی Audio Call Started");
+async function audioCall(){
+ stream=await navigator.mediaDevices.getUserMedia({audio:true});
+ status.innerText="📞 آڈیو کال چل رہی ہے Audio Call ON";
 }
 function stopAll(){
-if(stream)stream.getTracks().forEach(t=>t.stop());
-v.srcObject=null;v.pause();
+ if(stream)stream.getTracks().forEach(t=>t.stop());
+ live.srcObject=null; status.innerText="بند ہو گیا Stopped";
 }
-function playVideo(){
-v.srcObject=null;
-v.src=URL.createObjectURL(f.files[0]);
-v.play();
+function shareWhatsApp(){
+ let text="پاک ٹیوب PakTube dekho: https://paktubejalal.github.io/paktube/";
+ window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank");
 }
-let old=localStorage.getItem("name");
-if(old)welcome.innerText="👋 خوش آمدید Welcome: "+old;
+file.onchange=()=>{uploaded.src=URL.createObjectURL(file.files[0])};
 </script>
 </body>
 </html>
