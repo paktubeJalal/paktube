@@ -16,7 +16,7 @@ button{background:#222;color:#fff;border:0;padding:12px 16px;margin:5px;border-r
 input{padding:12px;border-radius:20px;width:85%;font-size:16px;margin:5px 0}
 .card{background:#1c1c1c;border-radius:15px;padding:10px;margin:12px 0}
 .card video{width:100%;border-radius:12px}
-#playerPage,#codeBox,#giftPage,#adPage{display:none}#mainVideo{width:100%;border-radius:15px;background:#000}
+#playerPage,#giftPage,#adPage{display:none}#mainVideo{width:100%;border-radius:15px;background:#000}
 .row{display:flex;overflow-x:auto}.short{min-width:150px;background:#1c1c1c;margin:6px;padding:8px;border-radius:12px}
 #giftShow{display:none;position:fixed;top:30%;left:0;width:100%;text-align:center;font-size:120px;z-index:99}
 #giftShow p{font-size:24px;color:gold}
@@ -26,6 +26,7 @@ input{padding:12px;border-radius:20px;width:85%;font-size:16px;margin:5px 0}
 #google_translate_element{background:#fff;border-radius:12px;padding:8px;text-align:center}
 .goog-te-banner-frame{display:none!important}
 .adBox{background:#fff3e0;color:#000;border:2px solid #ff6600;border-radius:12px;padding:8px;margin:6px 0;text-align:center;font-size:14px}
+.adBox img,.adBox video{width:100%;border-radius:10px}
 .fire{color:#ff6600}
 </style></head><body>
 <div class="topbar">
@@ -56,6 +57,9 @@ input{padding:12px;border-radius:20px;width:85%;font-size:16px;margin:5px 0}
 <input id="adText" placeholder="اشتہار میں کیا لکھنا ہے">
 <input id="adPhone" type="tel" placeholder="موبائل / WhatsApp نمبر">
 <input id="adLink" placeholder="لنک اگر ہے تو لکھو">
+<p>🖼️ اشتہار کی تصویر یا ویڈیو چنو:</p>
+<input type="file" id="adFile" accept="image/*,video/*">
+<div id="adPreview"></div>
 <button class="orange" onclick="submitAd()">اشتہار بھیجو Submit Ad</button>
 <p id="adMsg"></p><hr>
 <h3>Approve کرنے کے لیے (صرف ہمارے لیے)</h3>
@@ -64,91 +68,7 @@ input{padding:12px;border-radius:20px;width:85%;font-size:16px;margin:5px 0}
 <div id="giftPage">
 <button onclick="closeGiftPage()">⬅ واپس Back</button>
 <h2>🎁 گفٹ والا پیج Gift Shop</h2><p id="giftFor"></p>
-<p>میرے گفٹ پیسے: <b id="giftBalance">0</b> روپے</p>
-<div class="giftGrid" id="giftGrid"></div></div>
-<div id="homePage">
-<h3 id="welcome"></h3><p id="autoMsg"></p>
-<div id="account">
-<input id="name" placeholder="اپنا نام لکھو">
-<input id="mobile" type="tel" placeholder="موبائل نمبر 03xxxxxxxxx">
-<button class="red" onclick="sendCode()">کوڈ بھیجو Send Code</button>
-<div id="codeBox"><p id="codeMsg"></p>
-<input id="code" type="number" placeholder="کوڈ لکھو">
-<button class="red" onclick="verifyCode()">Verified کرو</button></div></div>
-<button onclick="deleteAccount()">🗑 اکاؤنٹ ڈیلیٹ کرو</button>
-<button class="orange" onclick="openAdPage()">📢 اپنا اشتہار لگاؤ Ad</button>
-<div class="wallet"><h2>👛 میرا Wallet</h2>
-<p>میرے گفٹ پیسے: <b id="myBalance">0</b> روپے</p>
-<p>مجھے ملے ہوئے گفٹ: <b id="myEarning">0</b> روپے</p>
-<button class="gold" onclick="buyGift(100)">100 خریدو</button>
-<button class="gold" onclick="buyGift(200)">200 خریدو</button>
-<button class="gold" onclick="buyGift(500)">500 خریدو</button>
-<br><button class="green" onclick="withdraw()">💸 پیسے نکالو</button></div>
-<hr><h3>🎁 میرا JazzCash / Easypaisa نمبر</h3>
-<input id="giftNumber" type="tel" placeholder="اپنا نمبر لکھو">
-<button class="gold" onclick="saveGiftNumber()">نمبر سیو کرو</button>
-<p id="giftSaved"></p>
-<input id="search" placeholder="تلاش کرو Search" oninput="showVideos()"><br>
-<button onclick="autoUpdate()">🔄 Update کرو</button>
-<p id="updateTime"></p>
-<h2 class="fire">🔥 For You - مشہور ویڈیو</h2><div id="forYou"></div>
-<h2>شارٹس Shorts</h2><div class="row" id="shorts"></div>
-<h2>ویڈیوز Videos</h2><div id="videos"></div>
-<hr><h2>اپنی ویڈیو لگاؤ Upload</h2>
-<input id="title" placeholder="ویڈیو کا نام"><br>
-<input type="file" id="file" accept="video/*">
-<button class="red" onclick="uploadVideo()">ویڈیو سیو کرو</button>
-<hr><h2>لائیو Live</h2>
-<video id="live" autoplay playsinline muted style="width:100%;border-radius:15px"></video><br>
-<button class="red" onclick="goLive('Personal')">🔒 پرسنل لائیو</button>
-<button class="red" onclick="goLive('Group')">👥 گروپ لائیو</button>
-<button onclick="audioCall()">📞 آڈیو کال</button>
-<button onclick="stopAll()">بند کرو</button>
-<h3>شیئر کرو Share</h3>
-<button class="green" onclick="shareWhatsApp()">💬 WhatsApp</button>
-<button class="blue" onclick="shareFacebook()">f Facebook</button>
-<button class="black" onclick="shareTikTok()">♪ TikTok</button>
-<button class="red" onclick="shareYouTube()">▶ YouTube</button>
-<p id="status"></p></div>
-<div id="playerPage">
-<button onclick="backHome()">⬅ واپس Back</button>
-<h2 id="playTitle"></h2>
-<video id="mainVideo" controls autoplay></video>
-<div id="playerAd" class="adArea"></div>
-<p id="playInfo"></p>
-<button class="red" id="subBtn" onclick="subscribe()">سبسکرائب Subscribe</button>
-<button onclick="likeVideo()">👍 لائک <span id="likeCount"></span></button>
-<button onclick="saveOffline()">⬇ آف لائن سیو</button>
-<br><button class="gold" onclick="openGiftPage(current)">🎁 گفٹ والا پیج کھولو</button>
-<button class="orange" onclick="openAdPage()">📢 اپنا اشتہار لگاؤ</button>
-<h3>شیئر کرو Share</h3>
-<button class="green" onclick="shareWhatsApp()">💬 WhatsApp</button>
-<button class="blue" onclick="shareFacebook()">f Facebook</button>
-<button class="black" onclick="shareTikTok()">♪ TikTok</button>
-<button class="red" onclick="shareYouTube()">▶ YouTube</button>
-<p id="offlineStatus"></p>
-<h3>کمنٹ Comments</h3><div id="comments"></div>
-<input id="commentText" placeholder="کمنٹ لکھو">
-<button onclick="addComment()">کمنٹ کرو</button></div>
-<script>
-function googleTranslateElementInit(){new google.translate.TranslateElement({pageLanguage:'ur',autoDisplay:false},'google_translate_element');}
-</script>
-<script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
-<script>
-let stream,current=null,giftTarget=null,cat='all',realCode='',round=0;
-let link="https://paktubejalal.github.io/paktube/",adminNumber="03000000000",adminCode="1234";
-let gifts=[{icon:"🌹",name:"پھول",price:1},{icon:"❤️",name:"دل",price:5},{icon:"🍦",name:"آئس کریم",price:10},{icon:"☕",name:"چائے",price:20},{icon:"🎂",name:"کیک",price:50},{icon:"🚗",name:"گاڑی",price:100},{icon:"🏍️",name:"موٹر سائیکل",price:200},{icon:"⭐",name:"ستارہ",price:300},{icon:"🦁",name:"شیر",price:500},{icon:"🏰",name:"محل",price:1000},{icon:"✈️",name:"جہاز",price:2000},{icon:"👑",name:"تاج",price:5000}];
-let videos=[
-{id:1,title:"سورۃ الفاتحہ",channel:"قرآن پاک چینل",cat:"quran",src:"https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/1.mp3"},
-{id:2,title:"سورۃ الاخلاص",channel:"قرآن پاک چینل",cat:"quran",src:"https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/112.mp3"},
-{id:3,title:"سورۃ یٰس",channel:"قرآن پاک چینل",cat:"quran",src:"https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/36.mp3"},
-{id:4,title:"PakTube Pehli Video",channel:"Jalal Channel",cat:"video",src:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"},
-{id:5,title:"Short Video 1",channel:"Jalal Channel",cat:"short",src:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4"},
-{id:6,title:"Short Video 2",channel:"Jalal Channel",cat:"short",src:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4"}];
-let saved=JSON.parse(localStorage.getItem("myVideos")||"[]");videos=videos.concat(saved);
-let n=localStorage.getItem("paktubeName");
-if(n){welcome.innerText="خوش آمدید: "+n+" ✅ Verified";account.style.display="none";if(localStorage.getItem("autoSub"))autoMsg.innerText="🎉 تم پہلے 100 میں ہو";}
-let myGift=localStorage.getItem("giftNumber");if(myGift)giftSaved.innerText="✅ تمہارا نمبر: "+myGift;
+<p>میرے گفٹ پیسے:giftSaved.innerText="✅ تمہارا نمبر: "+myGift;
 function bell(){alert("🔔 کوئی نئی خبر نہیں\nنئی ویڈیو آئے گی تو یہاں بتائیں گے")}
 function getAds(){return JSON.parse(localStorage.getItem("ads")||"[]")}
 function getPending(){return JSON.parse(localStorage.getItem("pendingAds")||"[]")}
