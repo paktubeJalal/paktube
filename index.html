@@ -1,39 +1,80 @@
 <!DOCTYPE html>
-<html lang="ur">
+<html lang="ur" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PakTube</title>
 <style>
-body{font-family:sans-serif;background:#0f0f0f;color:#fff;margin:0;text-align:center}
-h1{color:#00c853;font-size:42px;margin:30px 0 5px}
-h1 span{color:#fff}
-p{color:#aaa}
-input{width:80%;padding:14px;font-size:18px;border-radius:25px;border:none}
-button{padding:14px 22px;font-size:18px;border:none;border-radius:25px;background:#00c853;color:#fff;margin-top:12px}
-.cat{display:inline-block;background:#222;padding:12px 18px;margin:8px;border-radius:20px;color:#fff;text-decoration:none;font-size:18px}
+body{font-family:sans-serif;background:#111;color:#fff;margin:0;padding:15px;text-align:center}
+h1{color:#ff3333}
+button{background:#ff3333;color:#fff;border:0;padding:14px 18px;margin:6px;border-radius:25px;font-size:17px}
+input{width:90%;max-width:400px;padding:14px;margin:6px;border-radius:12px;border:0;font-size:17px}
+video{width:100%;max-width:600px;background:#000;border-radius:12px;margin-top:15px}
 </style>
 </head>
 <body>
-<h1>Pak<span>Tube</span></h1>
-<p>Pakistan ki apni video app</p>
-<input id="q" placeholder="Video dhundo...">
+<h1>▶ PakTube</h1>
+
+<div id="accountBox">
+<p>اکاؤنٹ بناؤ، کوئی ایک لکھو</p>
+<input id="name" placeholder="نام">
+<input id="mobile" placeholder="موبائل نمبر" inputmode="tel">
+<input id="email" placeholder="Email">
 <br>
-<button onclick="search()">Dhundo 🔍</button>
-<div style="margin-top:30px">
-<a class="cat" href="https://www.youtube.com/results?search_query=pakistani+drama">📺 Drama</a>
-<a class="cat" href="https://www.youtube.com/results?search_query=cricket+pakistan">🏏 Cricket</a>
-<a class="cat" href="https://www.youtube.com/results?search_query=naat">🕌 Naat</a>
-<a class="cat" href="https://www.youtube.com/results?search_query=pakistani+news+urdu">📰 Khabrein</a>
-<a class="cat" href="https://www.youtube.com/results?search_query=funny+videos+urdu">😂 Funny</a>
-<a class="cat" href="https://www.youtube.com/results?search_query=cooking+recipes+urdu">🍲 Khana</a>
+<button onclick="makeAccount()">✅ اکاؤنٹ بناؤ</button>
 </div>
-  <iframe width="100%" height="315" src="https://www.youtube.com/embed/qu-MX_KQGxw" frameborder="0" allowfullscreen></iframe>
+
+<p id="welcome"></p>
+<p>بغیر Subscribe کے Live، سب کے لیے</p>
+<button onclick="live()">🔴 Live / لائیو آؤ</button>
+<button onclick="audioCall()">📞 Audio Call</button>
+<button onclick="stopAll()">⏹ بند کرو</button>
+<br>
+<input type="file" accept="video/*" onchange="playVideo(event)" style="color:#fff">
+<video id="v" controls playsinline autoplay muted></video>
+<p id="msg"></p>
+
 <script>
-function search(){
-var q=document.getElementById('q').value;
-if(q)location.href='https://www.youtube.com/results?search_query='+encodeURIComponent(q);
+let stream;
+function showAccount(){
+  let a=localStorage.getItem('paktubeAccount');
+  if(a){
+    document.getElementById('accountBox').style.display='none';
+    document.getElementById('welcome').innerText='👋 خوش آمدید: '+a;
+  }
 }
+function makeAccount(){
+  let a=document.getElementById('name').value.trim()
+      || document.getElementById('mobile').value.trim()
+      || document.getElementById('email').value.trim();
+  if(!a){ alert('نام، موبائل نمبر یا Email میں سے ایک لکھو'); return; }
+  localStorage.setItem('paktubeAccount',a);
+  showAccount();
+  alert('🎉 اکاؤنٹ بن گیا');
+}
+async function live(){
+  stopAll();
+  stream=await navigator.mediaDevices.getUserMedia({video:true,audio:true});
+  document.getElementById('v').srcObject=stream;
+  document.getElementById('msg').innerText='🔴 تم Live ہو، Subscribe کی کوئی شرط نہیں';
+}
+async function audioCall(){
+  stopAll();
+  stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  document.getElementById('msg').innerText='📞 Audio Call کا مائیک کھل گیا';
+}
+function playVideo(e){
+  stopAll();
+  let v=document.getElementById('v');
+  v.srcObject=null;
+  v.src=URL.createObjectURL(e.target.files[0]);
+  v.muted=false;
+  v.play();
+}
+function stopAll(){
+  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}
+}
+showAccount();
 </script>
 </body>
 </html>
